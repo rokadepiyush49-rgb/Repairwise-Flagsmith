@@ -7,15 +7,26 @@
 //   metrics          repair_chosen (primary), quote_abandoned (guardrail), replace_chosen
 //   experiment       100% of identities, 50/50 split, started
 //
+// Usage:
+//   node scripts/experiment.mjs                          # the app's environment (Development)
+//   node scripts/experiment.mjs --environment Simulation # a separate one for scripted traffic
+//   node scripts/experiment.mjs --reseed                 # overwrite repair_scenario from the seed
+//
 // flagsmith/seed/repair_scenario.json is only the *initial* value of repair_scenario.
-// After the first run, edit it in the Flagsmith dashboard; this script never overwrites it.
+// After that, edit it in the Flagsmith dashboard; this script leaves it alone unless --reseed.
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { api, results, loadState, saveState, ROOT, FLAGSMITH_URL } from './lib/flagsmith-api.mjs';
 
+const args = process.argv.slice(2);
+const argValue = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
+
 const state = loadState();
-const { projectId, environmentKey: env } = state;
-if (!projectId || !env) throw new Error('Run `npm run flagsmith:bootstrap` first.');
+const { projectId } = state;
+if (!projectId || !state.environmentKey) throw new Error('Run `npm run flagsmith:bootstrap` first.');
+
+const ENVIRONMENT_NAME = argValue('--environment') ?? 'Development';
+const RESEED = args.includes('--reseed');
 
 const QUOTE_FLAG = 'repair_quote';
 const SCENARIO_FLAG = 'repair_scenario';
@@ -48,6 +59,22 @@ const METRICS = [
   },
 ];
 
+// 0. Environment, plus its "Flagsmith database" warehouse (where SDK events land)
+let environment = results(await api('GET', `/environments/?project=${projectId}`)).find(
+  (e) => e.name === ENVIRONMENT_NAME,
+);
+const newEnvironment = !environment;
+environment ??= await api('POST', '/environments/', { name: ENVIRONMENT_NAME, project: projectId });
+const env = environment.api_key;
+
+const whPath = `/environments/${env}/warehouse-connections/`;
+let warehouse = results(await api('GET', whPath))[0];
+warehouse ??= await api('POST', whPath, { warehouse_type: 'postgres', config: { source: 'flagsmith_database' } });
+if (warehouse.status !== 'connected') {
+  warehouse = await api('POST', `${whPath}${warehouse.id}/test-warehouse-connection/`);
+}
+console.log(`✓ environment   ${environment.name}${newEnvironment ? ' (created)' : ''}, warehouse ${warehouse.status}`);
+
 const features = results(await api('GET', `/projects/${projectId}/features/?page_size=200`));
 const findFeature = (name) => features.find((f) => f.name === name);
 
@@ -73,7 +100,6 @@ option ??= await api('POST', mvPath, {
 console.log(`✓ flag          ${QUOTE_FLAG} (#${quote.id}): control="${CONTROL_VALUE}", ${option.key}="${option.string_value}"`);
 
 // 2. repair_scenario: all the data and copy the app renders
-const RESEED = process.argv.includes('--reseed');
 // Parse and re-serialise so a broken seed fails here, not in the browser.
 const seedValue = JSON.stringify(
   JSON.parse(readFileSync(resolve(ROOT, 'flagsmith/seed/repair_scenario.json'), 'utf8')),
@@ -88,14 +114,14 @@ if (!scenario) {
     description: 'RepairWise role-play content (JSON): prices, warranties, e-waste figures and all copy. Edit here, not in code.',
   });
   console.log(`✓ remote config ${SCENARIO_FLAG} (#${scenario.id}) seeded from flagsmith/seed/repair_scenario.json`);
-} else if (RESEED) {
-  // Opt-in: overwrite this environment's value with the seed file.
+} else if (RESEED || newEnvironment) {
+  // A new environment starts from the flag's first value, so bring it up to date too.
   const fsPath = `/environments/${env}/featurestates/`;
   const [fs] = results(await api('GET', `${fsPath}?feature=${scenario.id}`)).filter(
     (s) => !s.feature_segment && !s.identity,
   );
   await api('PATCH', `${fsPath}${fs.id}/`, { feature_state_value: seedValue, enabled: true });
-  console.log(`✓ remote config ${SCENARIO_FLAG} (#${scenario.id}) overwritten from the seed (--reseed)`);
+  console.log(`✓ remote config ${SCENARIO_FLAG} (#${scenario.id}) set from the seed`);
 } else {
   console.log(`✓ remote config ${SCENARIO_FLAG} (#${scenario.id}) exists, left as edited in Flagsmith`);
 }
@@ -149,13 +175,15 @@ if (experiment.status === 'created') {
 }
 console.log(`✓ experiment    ${experiment.name} (#${experiment.id}) → ${experiment.status}`);
 
-Object.assign(state, {
-  quoteFeatureId: quote.id,
-  scenarioFeatureId: scenario.id,
-  variantOptionId: option.id,
+Object.assign(state, { quoteFeatureId: quote.id, scenarioFeatureId: scenario.id, variantOptionId: option.id });
+state.environments ??= {};
+state.environments[ENVIRONMENT_NAME] = {
+  environmentId: environment.id,
+  environmentKey: env,
+  warehouseId: warehouse.id,
   metricIds,
   experimentId: experiment.id,
-});
+};
 saveState(state);
 
 console.log(`\nExperiment: ${FLAGSMITH_URL}/project/${projectId}/environment/${env}/experiments/${experiment.id}`);
