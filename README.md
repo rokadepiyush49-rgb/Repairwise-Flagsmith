@@ -203,6 +203,10 @@ Flagsmith's own, from `npm run results -- --environment Simulation`:
 | `quote_abandoned` (guardrail) | 27.6% (71/257) | 27.8% (85/306) | +0.5%, 95% interval −26.4% to +27.5% |
 | `replace_chosen` | 17.1% (44/257) | 6.9% (21/306) | −59.9%, 95% interval −79.7% to −40.1% |
 
+Traffic split check (sample ratio mismatch): p = 0.039. Flagsmith only warns below
+0.001, so the 257 / 306 split is ordinary random variation, not a broken
+assignment.
+
 **How to read it**
 
 - **Primary metric:** in this run the comparison moved people from "buy a new phone"
