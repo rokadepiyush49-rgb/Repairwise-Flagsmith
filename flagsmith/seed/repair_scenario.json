@@ -26,8 +26,18 @@
     "note": "Illustrative estimates: a typical phone weighs about 190 g, and making a new one emits roughly 45 kg CO₂e."
   },
   "copy": {
+    "badge": "Role-play",
+    "disclosure_heading": "Before you start",
     "start": "Get a repair quote",
     "quote_heading": "Your quote",
+    "compare_rows": {
+      "cost": "Cost",
+      "warranty": "Warranty",
+      "ready": "Ready",
+      "ewaste": "E-waste avoided"
+    },
+    "saves": "Saves",
+    "choose_prompt": "What do you do?",
     "choose_repair": "Book the repair",
     "choose_replace": "Buy a new phone instead",
     "not_now": "Not now",
@@ -35,6 +45,20 @@
     "thanks_body": "That's all. Each person sees one of two versions of this quote, and Flagsmith compares how many people choose to repair in each.",
     "later_title": "No problem.",
     "later_body": "Walking away is a real answer too, and we count it. Thanks for taking part.",
-    "share": "Share the role-play"
+    "your_choice": "Your choice",
+    "you_saw": "You saw",
+    "variant_names": {
+      "control": "the repair price only",
+      "comparison": "a repair-vs-replace comparison"
+    },
+    "choice_names": {
+      "repair": "Repair the screen",
+      "replace": "Buy a new phone",
+      "later": "Not now"
+    },
+    "participant": "Participant ID",
+    "share": "Share the role-play",
+    "copied": "Link copied",
+    "co2e": "CO₂e"
   }
 }

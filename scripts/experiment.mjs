@@ -73,18 +73,29 @@ option ??= await api('POST', mvPath, {
 console.log(`✓ flag          ${QUOTE_FLAG} (#${quote.id}): control="${CONTROL_VALUE}", ${option.key}="${option.string_value}"`);
 
 // 2. repair_scenario: all the data and copy the app renders
+const RESEED = process.argv.includes('--reseed');
+// Parse and re-serialise so a broken seed fails here, not in the browser.
+const seedValue = JSON.stringify(
+  JSON.parse(readFileSync(resolve(ROOT, 'flagsmith/seed/repair_scenario.json'), 'utf8')),
+);
 let scenario = findFeature(SCENARIO_FLAG);
 if (!scenario) {
-  const seed = readFileSync(resolve(ROOT, 'flagsmith/seed/repair_scenario.json'), 'utf8');
-  JSON.parse(seed); // fail early on a broken seed
   scenario = await api('POST', `/projects/${projectId}/features/`, {
     name: SCENARIO_FLAG,
     type: 'STANDARD',
-    initial_value: JSON.stringify(JSON.parse(seed)),
+    initial_value: seedValue,
     default_enabled: true,
     description: 'RepairWise role-play content (JSON): prices, warranties, e-waste figures and all copy. Edit here, not in code.',
   });
   console.log(`✓ remote config ${SCENARIO_FLAG} (#${scenario.id}) seeded from flagsmith/seed/repair_scenario.json`);
+} else if (RESEED) {
+  // Opt-in: overwrite this environment's value with the seed file.
+  const fsPath = `/environments/${env}/featurestates/`;
+  const [fs] = results(await api('GET', `${fsPath}?feature=${scenario.id}`)).filter(
+    (s) => !s.feature_segment && !s.identity,
+  );
+  await api('PATCH', `${fsPath}${fs.id}/`, { feature_state_value: seedValue, enabled: true });
+  console.log(`✓ remote config ${SCENARIO_FLAG} (#${scenario.id}) overwritten from the seed (--reseed)`);
 } else {
   console.log(`✓ remote config ${SCENARIO_FLAG} (#${scenario.id}) exists, left as edited in Flagsmith`);
 }
