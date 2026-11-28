@@ -99,6 +99,24 @@ option ??= await api('POST', mvPath, {
 });
 console.log(`✓ flag          ${QUOTE_FLAG} (#${quote.id}): control="${CONTROL_VALUE}", ${option.key}="${option.string_value}"`);
 
+// The environment default split is what Flagsmith's sample-ratio (SRM) check
+// expects; at 0% for the variant the check is skipped. Keep it at 50/50.
+{
+  const fsPath = `/environments/${env}/featurestates/`;
+  const [quoteState] = results(await api('GET', `${fsPath}?feature=${quote.id}`)).filter(
+    (s) => !s.feature_segment && !s.identity,
+  );
+  const mv = quoteState.multivariate_feature_state_values.find((v) => v.multivariate_feature_option === option.id);
+  if (mv && mv.percentage_allocation !== 50) {
+    // Same call Flagsmith's experiment service makes; it leaves segment overrides
+    // (including the experiment's rollout) untouched.
+    await api('PATCH', `/api/__future__/environments/${env}/features/${quote.id}/`, {
+      environment_default: { enabled: true, variants: [{ id: option.id, weight: 50 }] },
+    });
+    console.log(`✓ default split ${QUOTE_FLAG} set to 50/50 in ${ENVIRONMENT_NAME}`);
+  }
+}
+
 // 2. repair_scenario: all the data and copy the app renders
 // Parse and re-serialise so a broken seed fails here, not in the browser.
 const seedValue = JSON.stringify(
