@@ -4,41 +4,53 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content="A role-play A/B test run with Flagsmith: your phone screen cracked, what do you do?" />
-    <meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#121412" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#1d0f45" />
     <title>RepairWise</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/styles.css" />
     <script type="module" src="/app.js"></script>
   </head>
   <body>
-    <header class="topbar">
-      <a class="brand" href="/" aria-label="RepairWise home">
-        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
-          <rect x="1" y="1" width="30" height="30" rx="9" fill="var(--accent)" />
-          <path d="M11 22.5 19.5 14a4.2 4.2 0 0 0 5-5.4l-2.6 2.6-2.3-.6-.6-2.3 2.6-2.6a4.2 4.2 0 0 0-5.4 5L7.7 19.2a2.3 2.3 0 0 0 3.3 3.3Z" fill="var(--accent-ink)" />
-        </svg>
-        <span>RepairWise</span>
-      </a>
-    </header>
-
-    <main id="app" class="shell" aria-live="polite">
-      <section class="screen loading" aria-busy="true">
-        <div class="spinner" aria-hidden="true"></div>
-        <p class="muted">Loading the scenario from Flagsmith…</p>
-      </section>
+    <main id="app" class="app" aria-live="polite">
+      <div class="page">
+        <header class="hero">
+          <div class="brand-row">
+            <a class="brand" href="/" aria-label="RepairWise home">
+              <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+                <rect x="1" y="1" width="30" height="30" rx="10" fill="var(--sun)" />
+                <path d="M11 22.5 19.5 14a4.2 4.2 0 0 0 5-5.4l-2.6 2.6-2.3-.6-.6-2.3 2.6-2.6a4.2 4.2 0 0 0-5.4 5L7.7 19.2a2.3 2.3 0 0 0 3.3 3.3Z" fill="var(--hero)" />
+              </svg>
+              <span>RepairWise</span>
+            </a>
+          </div>
+          <div class="hero-loading" aria-busy="true">
+            <div class="spinner" aria-hidden="true"></div>
+            <p>Loading the scenario from Flagsmith…</p>
+          </div>
+        </header>
+      </div>
     </main>
 
-    <noscript><p class="shell">RepairWise needs JavaScript to load its scenario from Flagsmith.</p></noscript>
+    <noscript><p class="noscript">RepairWise needs JavaScript to load its scenario from Flagsmith.</p></noscript>
 
     <footer class="footnote">An A/B test run with Flagsmith Experimentation</footer>
 
+    <template id="brand">
+      <a class="brand" href="/" aria-label="RepairWise home">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <rect x="1" y="1" width="30" height="30" rx="10" fill="var(--sun)" />
+          <path d="M11 22.5 19.5 14a4.2 4.2 0 0 0 5-5.4l-2.6 2.6-2.3-.6-.6-2.3 2.6-2.6a4.2 4.2 0 0 0-5.4 5L7.7 19.2a2.3 2.3 0 0 0 3.3 3.3Z" fill="var(--hero)" />
+        </svg>
+        <span>RepairWise</span>
+      </a>
+    </template>
+
     <template id="phone-art">
       <svg class="phone-art" viewBox="0 0 160 200" role="img" aria-label="A smartphone with a cracked screen">
-        <rect x="38" y="10" width="84" height="180" rx="16" fill="var(--ink)" />
-        <rect x="44" y="22" width="72" height="156" rx="8" fill="var(--screen)" />
-        <rect x="68" y="14" width="24" height="4" rx="2" fill="var(--screen)" opacity=".5" />
-        <g fill="none" stroke="var(--crack)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="38" y="10" width="84" height="180" rx="18" fill="#1d0f45" />
+        <rect x="44" y="22" width="72" height="156" rx="9" fill="#cfe3ff" />
+        <rect x="68" y="14" width="24" height="4" rx="2" fill="#cfe3ff" opacity=".5" />
+        <g fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M96 60 84 78l10 9-16 20 6 12-12 18 4 14" />
           <path d="M84 78 66 74l-10 10" />
           <path d="M94 87l16 4" />
@@ -46,7 +58,7 @@
           <path d="M84 119l20 8 8 18" />
           <path d="M72 137 52 150" />
         </g>
-        <circle cx="96" cy="60" r="3" fill="var(--crack)" />
+        <circle cx="96" cy="60" r="3.5" fill="#ffffff" />
       </svg>
     </template>
   </body>

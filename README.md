@@ -149,6 +149,11 @@ npm start
 Open http://localhost:3000 and go through the role-play. To take part again as a new
 person, open http://localhost:3000/?reset.
 
+To look at either version without taking part, for a demo or a design check, open
+http://localhost:3000/?preview=price_only or http://localhost:3000/?preview=comparison.
+Preview reads the scenario from Flagsmith but sends no identity and no events, so it
+never touches the experiment's data.
+
 ### 6. See the results
 
 ```bash
