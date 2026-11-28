@@ -1,0 +1,9 @@
+# Secrets and local state written by scripts/bootstrap.mjs and scripts/experiment.mjs
+.env
+.env.*
+flagsmith/.admin.env
+flagsmith/.state.json
+
+node_modules/
+.DS_Store
+*.log
