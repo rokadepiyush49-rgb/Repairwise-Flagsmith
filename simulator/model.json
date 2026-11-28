@@ -1,0 +1,25 @@
+{
+  "_about": "Assumptions for scripted participants (scripts/simulate.mjs). These are NOT results: each simulated person reads the real scenario (prices, warranty, e-waste) from Flagsmith, is assigned a variant by Flagsmith, and picks an option with a simple logit choice model. Flagsmith computes the results from the events they send.",
+  "visitors": 600,
+  "concurrency": 8,
+  "reach_quote_rate": 0.9,
+  "_reach_quote_rate": "Share of visitors who press 'Get a repair quote'. The rest leave before seeing a quote, so they are never exposed.",
+  "people": {
+    "price_sensitivity": [0.5, 1.5],
+    "eco_concern": [0, 1],
+    "impatience": [0, 1],
+    "_people": "Each person gets a uniform random value in each range."
+  },
+  "utility": {
+    "repair_base": 0.6,
+    "replace_base": 0,
+    "later_base": -0.8,
+    "price_per_100": -0.35,
+    "warranty_per_year": 0.3,
+    "ewaste_per_100g": 0.25,
+    "comparison_overload": 0.1,
+    "_utility": "Utility of each option. Price counts per 100 currency units, scaled by price_sensitivity. Warranty and e-waste only count when the comparison shows them; e-waste is scaled by eco_concern. comparison_overload nudges impatient people towards 'Not now' when there is more to read."
+  },
+  "control_replace_price_awareness": 0.5,
+  "_control_replace_price_awareness": "In the price-only quote nobody is told what a new phone costs, so people weigh only this fraction of the real replacement price."
+}

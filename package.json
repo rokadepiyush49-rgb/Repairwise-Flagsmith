@@ -12,7 +12,9 @@
     "flagsmith:bootstrap": "node scripts/bootstrap.mjs",
     "flagsmith:experiment": "node scripts/experiment.mjs",
     "setup": "node scripts/bootstrap.mjs && node scripts/experiment.mjs",
+    "setup:simulation": "node scripts/experiment.mjs --environment Simulation",
     "start": "node server.mjs",
+    "simulate": "node scripts/simulate.mjs",
     "results": "node scripts/results.mjs"
   },
   "dependencies": {
