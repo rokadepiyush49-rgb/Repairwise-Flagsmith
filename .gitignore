@@ -7,3 +7,9 @@ flagsmith/.state.json
 node_modules/
 .DS_Store
 *.log
+
+# Separate project with its own git repo; never embed it here
+slotwise/
+
+# Local editor / agent settings
+.claude/

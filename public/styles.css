@@ -1,0 +1,477 @@
+:root {
+  --bg: #f6f4ef;
+  --surface: #ffffff;
+  --surface-2: #f0ede6;
+  --ink: #1d1c1a;
+  --muted: #66625a;
+  --line: #e2ddd2;
+  --accent: #17734a;
+  --accent-strong: #0f5c3a;
+  --accent-ink: #ffffff;
+  --accent-soft: #e2f1e9;
+  --note: #fff6e5;
+  --note-ink: #6e4500;
+  --note-line: #f0d9ad;
+  --screen: #cfe0e8;
+  --crack: #ffffff;
+  --danger: #a3261b;
+  --focus: #2d6cdf;
+  --radius: 18px;
+  --shadow: 0 1px 2px rgb(29 28 26 / 6%), 0 8px 24px rgb(29 28 26 / 6%);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121412;
+    --surface: #1b1e1c;
+    --surface-2: #232825;
+    --ink: #ecebe6;
+    --muted: #a6a29a;
+    --line: #313632;
+    --accent: #4cc38a;
+    --accent-strong: #6fd6a2;
+    --accent-ink: #08190f;
+    --accent-soft: #173426;
+    --note: #2b2314;
+    --note-ink: #f1cb8a;
+    --note-line: #4a3b1d;
+    --screen: #2f4650;
+    --crack: #e9f2f6;
+    --danger: #ff8a7d;
+    --focus: #7aa7ff;
+    --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px rgb(0 0 0 / 25%);
+    color-scheme: dark;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.5 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.topbar,
+.shell,
+.footnote {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding-inline: 16px;
+}
+
+.topbar {
+  padding-top: max(16px, env(safe-area-inset-top));
+  padding-bottom: 8px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  font-size: 17px;
+}
+
+.brand-mark {
+  width: 28px;
+  height: 28px;
+}
+
+.shell {
+  flex: 1;
+  padding-block: 8px 24px;
+}
+
+.footnote {
+  padding-bottom: max(20px, env(safe-area-inset-bottom));
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.screen {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 24px 20px;
+  animation: rise 220ms ease-out;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen {
+    animation: none;
+  }
+}
+
+h1,
+h2 {
+  margin: 0 0 8px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: 28px;
+}
+
+h2 {
+  font-size: 22px;
+}
+
+p {
+  margin: 0 0 16px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* Headings get programmatic focus on screen change; no ring needed there. */
+[tabindex='-1']:focus {
+  outline: none;
+}
+
+.eyebrow {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.badge {
+  display: inline-block;
+  margin-bottom: 12px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--note);
+  color: var(--note-ink);
+  border: 1px solid var(--note-line);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.phone-art {
+  display: block;
+  width: 120px;
+  height: auto;
+  margin: 4px auto 16px;
+}
+
+.disclosure {
+  margin: 0 0 20px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--note);
+  border: 1px solid var(--note-line);
+  color: var(--note-ink);
+  font-size: 14px;
+}
+
+.disclosure strong {
+  display: block;
+  margin-bottom: 2px;
+}
+
+.disclosure p {
+  margin: 0;
+}
+
+.device {
+  margin: 0 0 20px;
+  font-size: 14px;
+}
+
+.device span {
+  display: block;
+}
+
+.device span + span {
+  color: var(--muted);
+}
+
+/* Control: price only */
+.price-card {
+  padding: 20px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  margin-bottom: 24px;
+}
+
+.price-card .label {
+  font-weight: 600;
+}
+
+.price-card .price {
+  font-size: 44px;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Variant: repair vs replace */
+.compare {
+  margin-bottom: 24px;
+}
+
+.saves {
+  display: inline-block;
+  margin-bottom: 12px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.compare table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  font-size: 14px;
+}
+
+.compare th,
+.compare td {
+  padding: 10px 8px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+}
+
+.compare thead th {
+  font-size: 15px;
+  padding-top: 12px;
+}
+
+.compare tbody th {
+  color: var(--muted);
+  font-weight: 500;
+  width: 30%;
+  padding-left: 0;
+}
+
+.compare tr:last-child > * {
+  border-bottom: 0;
+}
+
+.compare .repair {
+  background: var(--accent-soft);
+}
+
+.compare thead .repair {
+  border-radius: 12px 12px 0 0;
+}
+
+.compare tbody tr:last-child .repair {
+  border-radius: 0 0 12px 12px;
+}
+
+.compare .big {
+  font-size: 20px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.compare .sub {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.compare-note {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* Choices */
+.choose-prompt {
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.actions {
+  display: grid;
+  gap: 10px;
+}
+
+.btn {
+  appearance: none;
+  display: block;
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 18px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background-color 120ms, border-color 120ms, transform 80ms;
+}
+
+.btn:active {
+  transform: scale(0.99);
+}
+
+.btn:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.btn[disabled] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.btn.primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.btn.primary:hover {
+  background: var(--accent-strong);
+}
+
+.btn.secondary {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+.btn.secondary:hover {
+  background: var(--surface-2);
+}
+
+.btn.text {
+  min-height: 44px;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Done */
+.done-mark {
+  width: 48px;
+  height: 48px;
+  margin-bottom: 12px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.summary {
+  margin: 0 0 20px;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.summary div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.summary dt {
+  color: var(--muted);
+}
+
+.summary dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+.summary code {
+  font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace;
+  word-break: break-all;
+}
+
+/* Loading and errors */
+.loading {
+  text-align: center;
+  padding-block: 48px;
+}
+
+.spinner {
+  width: 28px;
+  height: 28px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  border: 3px solid var(--line);
+  border-top-color: var(--accent);
+  animation: spin 800ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.error h2 {
+  color: var(--danger);
+}
+
+.error pre {
+  margin: 0 0 16px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+@media (min-width: 520px) {
+  .shell {
+    padding-top: 24px;
+  }
+  .screen {
+    padding: 32px 28px;
+  }
+}
