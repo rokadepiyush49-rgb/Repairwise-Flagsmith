@@ -1,0 +1,151 @@
+#!/usr/bin/env node
+// Idempotent setup of the RepairWise experiment on the local Flagsmith.
+// Run after bootstrap.mjs. Everything the app shows lives in Flagsmith:
+//
+//   repair_quote     multivariate flag: control "price_only" vs variant "comparison"
+//   repair_scenario  JSON remote config: prices, warranty, e-waste, all copy
+//   metrics          repair_chosen (primary), quote_abandoned (guardrail), replace_chosen
+//   experiment       100% of identities, 50/50 split, started
+//
+// flagsmith/seed/repair_scenario.json is only the *initial* value of repair_scenario.
+// After the first run, edit it in the Flagsmith dashboard; this script never overwrites it.
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { api, results, loadState, saveState, ROOT, FLAGSMITH_URL } from './lib/flagsmith-api.mjs';
+
+const state = loadState();
+const { projectId, environmentKey: env } = state;
+if (!projectId || !env) throw new Error('Run `npm run flagsmith:bootstrap` first.');
+
+const QUOTE_FLAG = 'repair_quote';
+const SCENARIO_FLAG = 'repair_scenario';
+const CONTROL_VALUE = 'price_only';
+const VARIANT = { key: 'comparison', value: 'comparison' };
+const EXPERIMENT_NAME = 'RepairWise: repair-vs-replace quote';
+const HYPOTHESIS =
+  'Showing a repair-vs-replace comparison (cost, warranty, e-waste avoided) instead of the repair ' +
+  'price alone will increase the share of people who choose to repair their cracked screen, ' +
+  'without increasing the share who abandon the quote.';
+
+const METRICS = [
+  {
+    name: 'repair_chosen',
+    description: 'Primary. The person booked the screen repair.',
+    direction: 'up',
+    expected: 'increase',
+  },
+  {
+    name: 'quote_abandoned',
+    description: 'Guardrail. The person saw the quote and left without choosing (clicked "Not now" or closed the page).',
+    direction: 'down',
+    expected: 'not_increase',
+  },
+  {
+    name: 'replace_chosen',
+    description: 'Informational. The person chose to buy a new phone instead.',
+    direction: 'informational',
+    expected: 'decrease',
+  },
+];
+
+const features = results(await api('GET', `/projects/${projectId}/features/?page_size=200`));
+const findFeature = (name) => features.find((f) => f.name === name);
+
+// 1. repair_quote: the flag the experiment splits on
+let quote = findFeature(QUOTE_FLAG);
+quote ??= await api('POST', `/projects/${projectId}/features/`, {
+  name: QUOTE_FLAG,
+  type: 'MULTIVARIATE',
+  initial_value: CONTROL_VALUE,
+  default_enabled: true,
+  description: 'How the repair quote is presented: price_only (control) or comparison (repair vs replace).',
+});
+const mvPath = `/projects/${projectId}/features/${quote.id}/mv-options/`;
+let option = results(await api('GET', mvPath)).find((o) => o.key === VARIANT.key);
+option ??= await api('POST', mvPath, {
+  feature: quote.id,
+  type: 'unicode',
+  string_value: VARIANT.value,
+  key: VARIANT.key,
+  // Also the environment default, which Flagsmith's sample-ratio check compares against.
+  default_percentage_allocation: 50,
+});
+console.log(`✓ flag          ${QUOTE_FLAG} (#${quote.id}): control="${CONTROL_VALUE}", ${option.key}="${option.string_value}"`);
+
+// 2. repair_scenario: all the data and copy the app renders
+let scenario = findFeature(SCENARIO_FLAG);
+if (!scenario) {
+  const seed = readFileSync(resolve(ROOT, 'flagsmith/seed/repair_scenario.json'), 'utf8');
+  JSON.parse(seed); // fail early on a broken seed
+  scenario = await api('POST', `/projects/${projectId}/features/`, {
+    name: SCENARIO_FLAG,
+    type: 'STANDARD',
+    initial_value: JSON.stringify(JSON.parse(seed)),
+    default_enabled: true,
+    description: 'RepairWise role-play content (JSON): prices, warranties, e-waste figures and all copy. Edit here, not in code.',
+  });
+  console.log(`✓ remote config ${SCENARIO_FLAG} (#${scenario.id}) seeded from flagsmith/seed/repair_scenario.json`);
+} else {
+  console.log(`✓ remote config ${SCENARIO_FLAG} (#${scenario.id}) exists, left as edited in Flagsmith`);
+}
+
+// 3. Metrics: one per SDK event, all "occurrence" (did it happen at least once per identity)
+const metricsPath = `/environments/${env}/experiment-metrics/`;
+const existingMetrics = results(await api('GET', `${metricsPath}?page_size=200`));
+const metricIds = {};
+for (const m of METRICS) {
+  let metric = existingMetrics.find((x) => x.name === m.name);
+  metric ??= await api('POST', metricsPath, {
+    name: m.name,
+    description: m.description,
+    aggregation: 'occurrence',
+    direction: m.direction,
+    definition: { version: 1, event: m.name },
+  });
+  metricIds[m.name] = metric.id;
+  console.log(`✓ metric        ${m.name} (#${metric.id}, occurrence, ${m.direction})`);
+}
+
+// 4. Experiment
+const expPath = `/environments/${env}/experiments/`;
+const experiments = results(await api('GET', `${expPath}?page_size=200`));
+let experiment =
+  experiments.find((e) => e.name === EXPERIMENT_NAME && e.status !== 'completed') ??
+  (await api('POST', expPath, {
+    feature: quote.id,
+    name: EXPERIMENT_NAME,
+    hypothesis: HYPOTHESIS,
+    // Everyone who reaches the quote is enrolled, split 50/50.
+    experiment_rollout: {
+      enabled: true,
+      rollout_percentage: 100,
+      feature_state_value: { type: 'string', value: CONTROL_VALUE },
+      multivariate_feature_state_values: [{ multivariate_feature_option: option.id, percentage_allocation: 50 }],
+    },
+  }));
+
+const attachedPath = `${expPath}${experiment.id}/metrics/`;
+const attached = results(await api('GET', attachedPath));
+// Attach in order: the first metric is the primary one.
+for (const m of METRICS) {
+  if (!attached.some((a) => a.metric === metricIds[m.name])) {
+    await api('POST', attachedPath, { metric: metricIds[m.name], expected_direction: m.expected });
+  }
+}
+
+if (experiment.status === 'created') {
+  experiment = await api('POST', `${expPath}${experiment.id}/start/`);
+}
+console.log(`✓ experiment    ${experiment.name} (#${experiment.id}) → ${experiment.status}`);
+
+Object.assign(state, {
+  quoteFeatureId: quote.id,
+  scenarioFeatureId: scenario.id,
+  variantOptionId: option.id,
+  metricIds,
+  experimentId: experiment.id,
+});
+saveState(state);
+
+console.log(`\nExperiment: ${FLAGSMITH_URL}/project/${projectId}/environment/${env}/experiments/${experiment.id}`);
+console.log(`Scenario:   ${FLAGSMITH_URL}/project/${projectId}/environment/${env}/features?feature=${scenario.id}`);

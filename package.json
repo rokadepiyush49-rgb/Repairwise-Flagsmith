@@ -1,0 +1,21 @@
+{
+  "name": "repairwise",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A Flagsmith Experimentation A/B test: does a repair-vs-replace comparison get more people to repair a cracked phone screen?",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "flagsmith:up": "docker compose -p flagsmith-hackathon -f flagsmith/docker-compose.yml up -d",
+    "flagsmith:bootstrap": "node scripts/bootstrap.mjs",
+    "flagsmith:experiment": "node scripts/experiment.mjs",
+    "setup": "node scripts/bootstrap.mjs && node scripts/experiment.mjs",
+    "start": "node server.mjs",
+    "results": "node scripts/results.mjs"
+  },
+  "dependencies": {
+    "@flagsmith/flagsmith": "^12.6.0"
+  }
+}
