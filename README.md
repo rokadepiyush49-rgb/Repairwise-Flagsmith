@@ -11,6 +11,8 @@ circular-economy question.
 
 Built for the WeMakeDevs × Flagsmith hackathon, **Track 01: Test Something Real**.
 
+**Demo video (37 s):** [`video/out/repairwise-launch.mp4`](video/out/repairwise-launch.mp4)
+
 ---
 
 ## The experiment
@@ -252,6 +254,27 @@ cloudflared tunnel --url http://localhost:3000
 Only the role-play page and Flagsmith's SDK endpoints are reachable through it.
 
 ---
+
+## The demo video
+
+[`video/out/repairwise-launch.mp4`](video/out/repairwise-launch.mp4) is a 37-second launch
+film: 1080p at 30 fps, with an ElevenLabs voice-over. It's built from the project itself:
+
+- **Real screens:** [`video/capture-screens.mjs`](video/capture-screens.mjs) captures the app at
+  iPhone resolution in headless Chrome, using `?preview=` so no events reach the experiment.
+- **Real numbers:** [`video/fetch-data.mjs`](video/fetch-data.mjs) reads the scenario, the flag
+  split and the experiment results from Flagsmith into `video/data.js`. Nothing in the film
+  is typed by hand, and the results are labelled as simulated.
+- **Motion:** [`video/film.html`](video/film.html) is one timeline. [`video/render.mjs`](video/render.mjs)
+  steps it frame by frame into ffmpeg, then mixes the voice-over with sound effects it
+  synthesises itself. No music or third-party footage is used.
+
+To rebuild it (the app must be running with `npm start`, and Chrome and ffmpeg must be
+installed):
+
+```bash
+npm run video
+```
 
 ## Project structure
 

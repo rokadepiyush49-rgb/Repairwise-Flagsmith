@@ -15,7 +15,11 @@
     "setup:simulation": "node scripts/experiment.mjs --environment Simulation",
     "start": "node server.mjs",
     "simulate": "node scripts/simulate.mjs",
-    "results": "node scripts/results.mjs"
+    "results": "node scripts/results.mjs",
+    "video:data": "node video/fetch-data.mjs",
+    "video:screens": "node video/capture-screens.mjs",
+    "video:render": "node video/render.mjs",
+    "video": "node video/fetch-data.mjs && node video/capture-screens.mjs && node video/render.mjs"
   },
   "dependencies": {
     "@flagsmith/flagsmith": "^12.6.0"

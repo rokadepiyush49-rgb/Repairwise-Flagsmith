@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>RepairWise film</title>
+    <link rel="stylesheet" href="film.css" />
+  </head>
+  <body>
+    <div id="stage">
+      <div class="glow" id="glow"><i class="g1"></i><i class="g2"></i></div>
+
+      <!-- 1. HOOK -->
+      <section class="scene dark" id="hook">
+        <div class="clutter">
+          <div class="tag" data-pos="-610,-300,0.9"><span class="dot sun"></span><b data-k="replacePrice"></b><span data-k="replaceLabel"></span></div>
+          <div class="tag" data-pos="560,-330,1"><span class="dot cta"></span><b data-k="repairPrice"></b><span data-k="repairLabel"></span></div>
+          <div class="tag" data-pos="-700,250,0.8"><span class="dot violet"></span><span data-k="replaceWarranty"></span></div>
+          <div class="tag" data-pos="640,270,0.95"><span class="dot eco"></span><b data-k="ewaste"></b><span data-k="ewasteLabel"></span></div>
+          <div class="tag" data-pos="-80,-420,0.75"><span class="dot sun"></span><span data-k="replaceReady"></span></div>
+          <div class="tag" data-pos="120,400,0.85"><span class="dot cta"></span><span data-k="repairReady"></span></div>
+        </div>
+        <h1 class="headline"><span class="w muted">Your phone</span> <span class="w">screen just</span> <span class="w crackword">cracked.</span></h1>
+        <svg class="cracks" viewBox="0 0 1920 1080" preserveAspectRatio="none">
+          <path d="M1210 470 1120 560 1180 610 1060 700 1100 760 1010 850 1040 930" />
+          <path d="M1120 560 990 530 920 600" />
+          <path d="M1180 610 1300 640 1380 720" />
+          <path d="M1060 700 930 740 840 720" />
+          <path d="M1100 760 1240 820 1290 930" />
+          <path d="M1010 850 880 940" />
+        </svg>
+      </section>
+
+      <!-- 2. QUESTION -->
+      <section class="scene dark" id="question">
+        <h1 class="headline"><span class="w grad">Repair it…</span> <span class="w">or replace it?</span></h1>
+      </section>
+
+      <!-- 3. BRAND -->
+      <section class="scene light" id="brand">
+        <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+          <rect x="1" y="1" width="30" height="30" rx="10" fill="#ffc83d" />
+          <path d="M11 22.5 19.5 14a4.2 4.2 0 0 0 5-5.4l-2.6 2.6-2.3-.6-.6-2.3 2.6-2.6a4.2 4.2 0 0 0-5.4 5L7.7 19.2a2.3 2.3 0 0 0 3.3 3.3Z" fill="#1d0f45" />
+        </svg>
+        <div class="wordmark">RepairWise</div>
+        <p class="hypo"><span class="w">Show the full picture,</span> <span class="w">more people <em class="grad">repair.</em></span></p>
+        <p class="eyebrow">One A/B test · Flagsmith Experimentation</p>
+      </section>
+
+      <!-- 4. REVEAL -->
+      <section class="scene dark" id="reveal">
+        <div class="copy left">
+          <p class="eyebrow on-dark">The real app</p>
+          <h2 class="title"><span class="w">A role-play,</span><br /><span class="w">disclosed <em class="grad">up front.</em></span></h2>
+        </div>
+        <div class="camera">
+          <div class="phone" id="revealPhone">
+            <div class="screen"><img src="assets/intro.png" alt="" /></div>
+            <div class="ring" id="discloseRing"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. FLAG -->
+      <section class="scene dark" id="flag">
+        <div class="copy left">
+          <p class="eyebrow on-dark">Feature flag</p>
+          <h2 class="title"><span class="w">One flag.</span><br /><span class="w"><em class="grad">Fifty-fifty.</em></span></h2>
+        </div>
+        <div class="stream" id="stream"></div>
+        <div class="panel flagpanel">
+          <div class="panel-head"><span class="chip">Flagsmith</span><code data-k="flagName"></code><span class="kind">multivariate · experiment running</span></div>
+          <div class="variant" id="varA">
+            <span class="vdot a"></span><span class="vname">control</span><code data-k="controlValue"></code>
+            <span class="vbar"><i></i></span><span class="vpct" data-k="splitA"></span>
+          </div>
+          <div class="variant" id="varB">
+            <span class="vdot b"></span><span class="vname">comparison</span><code data-k="variantValue"></code>
+            <span class="vbar"><i></i></span><span class="vpct" data-k="splitB"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. VERSIONS -->
+      <section class="scene dark" id="versions">
+        <div class="pair">
+          <div class="side" id="sideA">
+            <p class="label"><span class="vdot a"></span>A · Repair price only</p>
+            <div class="phone small"><div class="screen"><img src="assets/quote-price_only.png" alt="" /></div></div>
+          </div>
+          <div class="side" id="sideB">
+            <p class="label"><span class="vdot b"></span>B · Repair vs replace</p>
+            <div class="phone small"><div class="screen"><img id="tallB" src="assets/quote-comparison.png" alt="" /></div></div>
+          </div>
+        </div>
+        <div class="chips" id="chips">
+          <span class="pop">Cost</span>
+          <span class="pop">Warranty</span>
+          <span class="pop eco">E-waste avoided</span>
+        </div>
+      </section>
+
+      <!-- 7. EVENTS -->
+      <section class="scene dark" id="events">
+        <div class="camera">
+          <div class="phone" id="eventPhone">
+            <div class="screen">
+              <img id="eventQuote" src="assets/quote-comparison.png" alt="" />
+              <img id="eventDone" src="assets/done.png" alt="" />
+            </div>
+          </div>
+        </div>
+        <div class="flowcol">
+          <p class="eyebrow on-dark">SDK events → Flagsmith</p>
+          <div class="evt"><code>$flag_exposure</code><span>saw the quote</span></div>
+          <div class="evt hot"><code>repair_chosen</code><span>primary metric</span></div>
+          <div class="evt"><code>replace_chosen</code><span>informational</span></div>
+          <div class="evt warn"><code>quote_abandoned</code><span>guardrail</span></div>
+        </div>
+      </section>
+
+      <!-- 8. RESULTS -->
+      <section class="scene dark" id="results">
+        <div class="panel results">
+          <div class="panel-head">
+            <span class="chip">Flagsmith results</span>
+            <span class="kind" data-k="simLabel"></span>
+          </div>
+          <div class="metric">
+            <div class="mhead"><code>repair_chosen</code><span class="mrole">primary · should increase</span></div>
+            <div class="bars">
+              <div class="barrow"><span class="bl">A · price only</span><span class="bt"><i id="barA"></i></span><span class="bv" id="valA"></span></div>
+              <div class="barrow"><span class="bl">B · comparison</span><span class="bt"><i id="barB" class="b"></i></span><span class="bv" id="valB"></span></div>
+            </div>
+            <div class="bignum"><span id="lift"></span><span class="lift-label">lift in repairs</span></div>
+            <div class="win" id="win"></div>
+          </div>
+          <div class="metric guard" id="guard">
+            <div class="mhead"><code>quote_abandoned</code><span class="mrole">guardrail · should not increase</span></div>
+            <div class="guardrow"><span id="guardVals"></span><span class="holds"><span class="medal" id="medal">✓</span>Holds</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. END CARD -->
+      <section class="scene dark" id="end">
+        <svg class="mark glowmark" viewBox="0 0 32 32" aria-hidden="true">
+          <rect x="1" y="1" width="30" height="30" rx="10" fill="#ffc83d" />
+          <path d="M11 22.5 19.5 14a4.2 4.2 0 0 0 5-5.4l-2.6 2.6-2.3-.6-.6-2.3 2.6-2.6a4.2 4.2 0 0 0-5.4 5L7.7 19.2a2.3 2.3 0 0 0 3.3 3.3Z" fill="#1d0f45" />
+        </svg>
+        <div class="endword" id="endword"></div>
+        <p class="tagline" id="tagline"><span class="w">Repair more.</span> <span class="w grad">Waste less.</span></p>
+        <div class="url" id="url"></div>
+        <p class="built" id="built">Built with Flagsmith Experimentation</p>
+      </section>
+
+      <svg class="pointer" id="pointer" viewBox="0 0 28 28" aria-hidden="true">
+        <path d="M5 3 22 14.5 14.5 16 18.6 24.2 15.3 25.8 11.2 17.6 5 22Z" fill="#fff" stroke="#0b0618" stroke-width="1.6" stroke-linejoin="round" />
+      </svg>
+      <div class="ripple" id="ripple"></div>
+      <div class="fade" id="fade"></div>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="timing.js"></script>
+    <script src="film.js"></script>
+  </body>
+</html>

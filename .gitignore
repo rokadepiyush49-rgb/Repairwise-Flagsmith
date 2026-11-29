@@ -13,3 +13,7 @@ slotwise/
 
 # Local editor / agent settings
 .claude/
+
+# Video render intermediates (the finished film is kept)
+video/out/*
+!video/out/repairwise-launch.mp4
